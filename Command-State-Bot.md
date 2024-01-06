@@ -18,7 +18,7 @@ That's it to have a valid, compilable and ready to be deployed bot. However, you
 To add a feature to your bot, you need to implement`Command`. Let's create a command to sum two numbers in two different messages.
 
 ```java
-public class SumCommand extends Command {
+public class SumCommand implements Command {
 @Override
     public String getIdentifier() {
         return "sum";
@@ -29,7 +29,7 @@ public class SumCommand extends Command {
 So, we need something to save a state of the command between messages.
 
 ```java
-public class SumCommand extends Command<SumCommand.State> {
+public class SumCommand implements Command<SumCommand.State> {
 
     // Identifier getter
 
@@ -45,7 +45,7 @@ public class SumCommand extends Command<SumCommand.State> {
 Finally, let's describe command logic.
 
 ```java
-public class SumCommand extends Command<SumCommand.State> {
+public class SumCommand implements Command<SumCommand.State> {
 
     // Identifier getter
 
