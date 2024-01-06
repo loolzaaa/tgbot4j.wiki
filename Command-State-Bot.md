@@ -5,7 +5,9 @@ This section of the tutorial will present a barebone example on creating your fi
 Bot token are passed via the constructor and don't require an override.
 ```java
 CommandStateUpdateProcessor commandProcessor = new CommandStateUpdateProcessor(null, null, null);
-TelegramBot bot = TelegramBotBuilder.init("BOT_NAME", System.getenv("BOT_TOKEN")).build();
+commandProcessor.getCommandRegistry().register(new SumCommand()); // We create it in a moment
+
+TelegramBot bot = TelegramBotBuilder.init("TEST", System.getenv("BOT_TOKEN")).build();
 bot.registerUpdateProcessor(commandProcessor, 1);
 bot.init();
 ```
@@ -27,20 +29,15 @@ public class SumCommand extends Command {
 So, we need something to save a state of the command between messages.
 
 ```java
-public class SumCommand extends Command<State> {
+public class SumCommand extends Command<SumCommand.State> {
 
     // Identifier getter
 
-    private static class State {
-        // Current stage of the command (first or second number)
-        private final int stage;
-        // Saved first number
-        private final Double firstNumber;
-
-        public State(int stage, Double firstNumber) {
-            this.stage = stage;
-            this.firstNumber = firstNumber;
-        }
+    /**
+     * @param stage       Current stage of the command (first or second number entering)
+     * @param firstNumber Saved first number
+     */
+    public record State(int stage, Double firstNumber) {
     }
 }
 ```
@@ -64,7 +61,7 @@ public class SumCommand extends Command<SumCommand.State> {
                 i = Double.parseDouble(message.getText());
             } catch (Exception e) {
                 sendMessage(methodSender, message, "Incorrect format, enter again");
-                return (CommandState<State>) currentState;
+                return new CommandState<>(getIdentifier(), state);
             }
             sendMessage(methodSender, message, "Enter second number");
             return new CommandState<>(getIdentifier(), new State(2, i));
@@ -74,7 +71,7 @@ public class SumCommand extends Command<SumCommand.State> {
                 i = Double.parseDouble(message.getText());
             } catch (Exception e) {
                 sendMessage(methodSender, message, "Incorrect format, enter again");
-                return (CommandState<State>) currentState;
+                return new CommandState<>(getIdentifier(), state);
             }
             double result = state.firstNumber + i;
             sendMessage(methodSender, message, "Result: " + result);
@@ -91,19 +88,12 @@ public class SumCommand extends Command<SumCommand.State> {
         methodSender.send(sendMessage);
     }
 
-    /**
-     * @param stage       Current stage of the command (first or second number)
-     * @param firstNumber Saved first number
-     */
-    public record State(int stage, Double firstNumber) {
-    }
-
-    // Nested State class
+    // Nested State record
 }
 ```
 
 ## Testing Your Bot
-Go ahead and "/sum" to your bot. It should respond back with "Enter first number".
+Go ahead and run, then "/sum" to your bot. It should respond back with "Enter first number".
 
 ## Conclusion
 Congratulation on creating your first CommandBot. What's next? So far we've only considered the case of commands, but what about inline replies? CommandBots can also handle that!
